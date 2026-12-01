@@ -1,5 +1,4 @@
-<!DOC
-<div class="sb-item" data-pg="terminados" onclick="showPage('terminados')">✅ Terminados<span class="sb-cnt" id="cnt-terminados">0</span></div>TYPE html>
+<!DOCTYPE html>
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -123,8 +122,11 @@ tr.tbl-sep td{padding:5px 10px;font-size:11px;font-weight:500;color:var(--text2)
 .plnk.mt:hover{border-color:var(--amber2);color:var(--amber2);}
 .plnk.cu:hover{border-color:#00b4d8;color:#00b4d8;}
 .plnk.mk:hover{border-color:#42b4e6;color:#42b4e6;}
+.plnk.hl:hover{border-color:#f58220;color:#f58220;}
 .dplnk.cu:hover{border-color:#00b4d8;color:#00b4d8;}
 .dplnk.mk:hover{border-color:#42b4e6;color:#42b4e6;}
+.dplnk.hl:hover{border-color:#f58220;color:#f58220;}
+.wk{display:inline-block;margin-left:6px;padding:1px 6px;border-radius:4px;font-size:10px;font-weight:600;background:rgba(88,166,255,.12);color:var(--accent2);font-family:'DM Mono',monospace;}
 .overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:200;display:none;align-items:flex-start;justify-content:flex-end;}
 .overlay.open{display:flex;}
 .dpanel{width:540px;height:100vh;background:var(--s1);border-left:1px solid var(--border);overflow-y:auto;}
@@ -201,6 +203,7 @@ tr.tbl-sep td{padding:5px 10px;font-size:11px;font-weight:500;color:var(--text2)
       <div class="sb-item" data-pg="sinconfirmar">⏳ Sin confirmar<span class="sb-cnt" id="cnt-sinconfirmar">-</span></div>
       <div class="sb-item" data-pg="transit">🚢 IN TRANSIT<span class="sb-cnt" id="cnt-transit">-</span></div>
       <div class="sb-item" data-pg="sindoc">📄 Sin justif.<span class="sb-cnt" id="cnt-sindoc">-</span></div>
+      <div class="sb-item" data-pg="terminados" onclick="showPage('terminados')">✅ Terminados<span class="sb-cnt" id="cnt-terminados">0</span></div>
       <div class="sb-item" data-pg="todos">📋 Todos<span class="sb-cnt" id="cnt-todos">-</span></div>
       <div class="sb-grp">Reunion</div>
       <div class="sb-item" data-pg="reunion">📊 Vista Reunion</div>
@@ -573,6 +576,17 @@ function loadCache(){
 }
 
 // ── UTILS ─────────────────────────────────────────────────────────────
+// Semana ISO 8601 (lunes = inicio), devuelve "W50". Parseo en UTC para evitar desfases horarios.
+function wk(s){
+  if(!s) return "";
+  var p=String(s).slice(0,10).split("-");
+  if(p.length!==3) return "";
+  var d=new Date(Date.UTC(+p[0],+p[1]-1,+p[2]));
+  if(isNaN(d)) return "";
+  d.setUTCDate(d.getUTCDate()+4-(d.getUTCDay()||7));
+  var y0=new Date(Date.UTC(d.getUTCFullYear(),0,1));
+  return "W"+Math.ceil(((d-y0)/86400000+1)/7);
+}
 function fd(s){if(!s)return "-";var p=s.split("-");return p.length===3?p[2]+"/"+p[1]+"/"+p[0]:s;}
 function du(s){if(!s)return null;return Math.round((new Date(s)-new Date())/86400000);}
 function chip(st){
@@ -587,11 +601,11 @@ function fmtMoney(n,cur){if(!n)return "-";return Number(n).toLocaleString("es-ES
 
 function plinks(p){
   var bl=encodeURIComponent(p.factura||p.num), bq=encodeURIComponent(p.buque||p.num);
-  return "<a class='plnk msc' href='https://www.msc.com/en/track-a-shipment?agencyPath=msc&bl="+bl+"' target='_blank'>MSC</a><a class='plnk wh' href='https://www.wanhai.com/views/cargoTrack/CargoTrack.xhtml?blNo="+bl+"' target='_blank'>Wan Hai</a><a class='plnk cma' href='https://www.cma-cgm.com/ebusiness/tracking/search?SearchBy=BL&Reference="+bl+"' target='_blank'>CMA CGM</a><a class='plnk cu' href='https://www.culines.com/en/site/bill' target='_blank'>CULines</a><a class='plnk mk' href='https://www.maersk.com/tracking/' target='_blank'>Maersk</a><a class='plnk vf' href='https://www.vesselfinder.com/vessels?name="+bq+"' target='_blank'>VF</a><a class='plnk mt' href='https://www.marinetraffic.com/en/ais/index/search/all/keyword:"+bq+"' target='_blank'>MT</a>";
+  return "<a class='plnk msc' href='https://www.msc.com/en/track-a-shipment?agencyPath=msc&bl="+bl+"' target='_blank'>MSC</a><a class='plnk wh' href='https://www.wanhai.com/views/cargoTrack/CargoTrack.xhtml?blNo="+bl+"' target='_blank'>Wan Hai</a><a class='plnk cma' href='https://www.cma-cgm.com/ebusiness/tracking/search?SearchBy=BL&Reference="+bl+"' target='_blank'>CMA CGM</a><a class='plnk cu' href='https://www.culines.com/en/site/bill' target='_blank'>CULines</a><a class='plnk mk' href='https://www.maersk.com/tracking/' target='_blank'>Maersk</a><a class='plnk hl' href='https://www.hapag-lloyd.com/en/online-business/track/track-by-container-solution.html' target='_blank'>Hapag-Lloyd</a><a class='plnk vf' href='https://www.vesselfinder.com/vessels?name="+bq+"' target='_blank'>VF</a><a class='plnk mt' href='https://www.marinetraffic.com/en/ais/index/search/all/keyword:"+bq+"' target='_blank'>MT</a>";
 }
 function tlinks(p){
   var bl=encodeURIComponent(p.factura||p.num), bq=encodeURIComponent(p.buque||p.num);
-  return "<a class='dplnk msc' href='https://www.msc.com/en/track-a-shipment?agencyPath=msc&bl="+bl+"' target='_blank'>MSC</a> <a class='dplnk wh' href='https://www.wanhai.com/views/cargoTrack/CargoTrack.xhtml?blNo="+bl+"' target='_blank'>Wan Hai</a> <a class='dplnk cma' href='https://www.cma-cgm.com/ebusiness/tracking/search?SearchBy=BL&Reference="+bl+"' target='_blank'>CMA CGM</a> <a class='dplnk cu' href='https://www.culines.com/en/site/bill' target='_blank'>CULines</a> <a class='dplnk mk' href='https://www.maersk.com/tracking/' target='_blank'>Maersk</a> <a class='dplnk vf' href='https://www.vesselfinder.com/vessels?name="+bq+"' target='_blank'>VesselFinder</a> <a class='dplnk mt' href='https://www.marinetraffic.com/en/ais/index/search/all/keyword:"+bq+"' target='_blank'>MarineTraffic</a>";
+  return "<a class='dplnk msc' href='https://www.msc.com/en/track-a-shipment?agencyPath=msc&bl="+bl+"' target='_blank'>MSC</a> <a class='dplnk wh' href='https://www.wanhai.com/views/cargoTrack/CargoTrack.xhtml?blNo="+bl+"' target='_blank'>Wan Hai</a> <a class='dplnk cma' href='https://www.cma-cgm.com/ebusiness/tracking/search?SearchBy=BL&Reference="+bl+"' target='_blank'>CMA CGM</a> <a class='dplnk cu' href='https://www.culines.com/en/site/bill' target='_blank'>CULines</a> <a class='dplnk mk' href='https://www.maersk.com/tracking/' target='_blank'>Maersk</a> <a class='dplnk hl' href='https://www.hapag-lloyd.com/en/online-business/track/track-by-container-solution.html' target='_blank'>Hapag-Lloyd</a> <a class='dplnk vf' href='https://www.vesselfinder.com/vessels?name="+bq+"' target='_blank'>VesselFinder</a> <a class='dplnk mt' href='https://www.marinetraffic.com/en/ais/index/search/all/keyword:"+bq+"' target='_blank'>MarineTraffic</a>";
 }
 
 // ── NOTION SYNC TRIGGER ───────────────────────────────────────────────
@@ -775,7 +789,7 @@ function rTbl(){
     if(fcargaD) fcargaD.setHours(0,0,0,0);
     var esCargaHoy=fcargaD&&fcargaD.getTime()===hoy.getTime();
     var trStyle=esCargaHoy?" style='background:rgba(255,180,0,0.18);border-left:3px solid #ffb400;'":"";
-    return sep+"<tr data-oid='"+p.id+"' data-num='"+es(p.num)+"'"+trStyle+"><td class='acc'>"+es(p.num)+"</td><td>"+fd(p.fcarga)+"</td><td>"+es(p.cliente||"-")+"</td><td class='dim'>"+es(p.responsable||"-")+"</td><td>"+es(shortN(p.proveedor))+"</td><td>"+chip(p.estado)+"</td><td>"+fd(p.etd)+"</td><td class='"+ec+"'>"+fd(p.eta)+(d!==null&&p.estado==="IN TRANSIT"?" ("+d+"d)":"")+"</td><td class='dim'>"+(p.volumen?p.volumen+" tn":"-")+"</td><td class='dim'>"+es(shortN(p.producto))+"</td><td class='tl'>"+es(p.factura_n||"-")+"</td><td class='dim'>"+es(shortT(p.transportista))+"</td><td class='det-btn' title='Tareas e Interacciones' style='text-align:center;cursor:pointer;padding:4px 8px'><span style='font-size:13px;opacity:.5;transition:opacity .15s'>📋</span></td></tr>";
+    return sep+"<tr data-oid='"+p.id+"' data-num='"+es(p.num)+"'"+trStyle+"><td class='acc'>"+es(p.num)+"</td><td>"+fd(p.fcarga)+(p.fcarga?"<span class='wk'>"+wk(p.fcarga)+"</span>":"")+"</td><td>"+es(p.cliente||"-")+"</td><td class='dim'>"+es(p.responsable||"-")+"</td><td>"+es(shortN(p.proveedor))+"</td><td>"+chip(p.estado)+"</td><td>"+fd(p.etd)+"</td><td class='"+ec+"'>"+fd(p.eta)+(d!==null&&p.estado==="IN TRANSIT"?" ("+d+"d)":"")+"</td><td class='dim'>"+(p.volumen?p.volumen+" tn":"-")+"</td><td class='dim'>"+es(shortN(p.producto))+"</td><td class='tl'>"+es(p.factura_n||"-")+"</td><td class='dim'>"+es(shortT(p.transportista))+"</td><td class='det-btn' title='Tareas e Interacciones' style='text-align:center;cursor:pointer;padding:4px 8px'><span style='font-size:13px;opacity:.5;transition:opacity .15s'>📋</span></td></tr>";
   }).join("");
   return "<div class='tbl-wrap'><div class='tbl-info'><span>"+total+" operaciones</span><span style='color:var(--text3)'>Clic para ver detalle</span></div><div style='overflow-x:auto'><table><thead><tr>"+th+"</tr></thead><tbody>"+tb+"</tbody></table></div></div>"+(pages>1?rPg(PN,pages,total):"");
 }
